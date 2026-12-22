@@ -545,6 +545,11 @@ urlpatterns = [
                 ),
                 path("reviews/bulk/", review.BulkReview.as_view(), name="reviews.bulk"),
                 path(
+                    "reviews/inactive/",
+                    review.InactiveReviewers.as_view(),
+                    name="reviews.inactive",
+                ),
+                path(
                     "reviews/bulk-tag/",
                     review.BulkTagging.as_view(),
                     name="reviews.bulk_tag",

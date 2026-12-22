@@ -1,0 +1,50 @@
+{% extends "orga/base.html" %}
+{% comment %}
+SPDX-FileCopyrightText: 2026-present Tobias Kunze
+SPDX-License-Identifier: AGPL-3.0-only WITH LicenseRef-Pretalx-AGPL-3.0-Terms
+{% endcomment %}
+
+{% load i18n %}
+
+{% block extra_title %}{% translate "Reviewers without reviews" %} ::
+{% endblock extra_title %}
+
+{% block content %}
+    {% #page_heading %}
+    {% translate "Reviewers without reviews" %}
+    {% /page_heading %}
+
+    {% if phase %}
+        <p>
+            {% blocktranslate trimmed with phase_name=phase.name %}
+                These reviewers have not written a review during the active review phase “{{ phase_name }}”.
+            {% endblocktranslate %}
+        </p>
+        {% if reviewers %}
+            <table class="table table-sm table-flip">
+                <thead>
+                    <tr>
+                        <th class="col col-md-6">{% translate "Reviewer" %}</th>
+                        <th class="col col-md-6">{% translate "Email" %}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for reviewer in reviewers %}
+                        <tr>
+                            <td>{{ reviewer.get_display_name }}</td>
+                            <td>{{ reviewer.email }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            {% #alert level="success" %}
+            {% translate "All reviewers have written a review during this phase." %}
+            {% /alert %}
+        {% endif %}
+    {% else %}
+        {% #alert level="info" %}
+        {% translate "There is no active review phase, so there is nothing to report." %}
+        {% /alert %}
+    {% endif %}
+{% endblock content %}

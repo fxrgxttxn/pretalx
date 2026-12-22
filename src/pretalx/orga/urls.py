@@ -555,6 +555,11 @@ urlpatterns = [
                     name="reviews.regenerate",
                 ),
                 path(
+                    "reviews/missing-reviewers/",
+                    review.MissingReviewers.as_view(),
+                    name="reviews.missing_reviewers",
+                ),
+                path(
                     "reviews/assign/import",
                     review.ReviewAssignmentImport.as_view(),
                     name="reviews.assign.import",

@@ -42,7 +42,10 @@ from pretalx.orga.forms.submission import SubmissionStateChangeForm
 from pretalx.orga.tables.submission import ReviewTable
 from pretalx.orga.views.submission import SubmissionListMixin
 from pretalx.submission.domain.queries.question import questions_for_user
-from pretalx.submission.domain.queries.review import review_view_submissions
+from pretalx.submission.domain.queries.review import (
+    review_view_submissions,
+    reviewers_without_reviews_in_phase,
+)
 from pretalx.submission.domain.queries.submission import (
     reviewable_submissions_for_user,
     unreviewed_submissions_for_user,
@@ -935,6 +938,25 @@ class ReviewAssignment(EventPermissionRequired, FormView):
                 },
             )
         return super().form_invalid(form)
+
+
+class MissingReviewers(EventPermissionRequired, TemplateView):
+    """Lists reviewers who have not written a review in the active review phase."""
+
+    template_name = "orga/review/missing_reviewers.html"
+    permission_required = "event.update_event"
+
+    @context
+    @cached_property
+    def phase(self):
+        return self.request.event.active_review_phase
+
+    @context
+    @cached_property
+    def reviewers(self):
+        if not self.phase:
+            return []
+        return list(reviewers_without_reviews_in_phase(self.request.event, self.phase))
 
 
 class ReviewAssignmentImport(EventPermissionRequired, FormView):

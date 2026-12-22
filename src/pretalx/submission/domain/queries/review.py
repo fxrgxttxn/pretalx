@@ -78,6 +78,21 @@ def annotate_state_rank(queryset):
     )
 
 
+def reviewers_without_reviews_in_phase(event, phase):
+    """Reviewers on ``event`` who have not written a review during ``phase``.
+
+    Reviews are not linked to a review phase, so a review counts towards a phase
+    if it was created within the phase's start and end. An open start or end
+    leaves that side of the window unbounded.
+    """
+    reviews = Review.objects.filter(submission__event=event)
+    if phase.start:
+        reviews = reviews.filter(created__gte=phase.start)
+    if phase.end:
+        reviews = reviews.filter(created__lte=phase.end)
+    return event.reviewers.exclude(pk__in=reviews.values("user_id")).order_by("id")
+
+
 def review_view_submissions(event, user):
     from pretalx.submission.domain.queries.submission import submissions_for_user  # noqa: PLC0415 -- circular import
 

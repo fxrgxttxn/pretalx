@@ -3,7 +3,7 @@
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
-from django.db.models import Prefetch
+from django.db.models import Count, Prefetch
 from django.db.models.deletion import ProtectedError
 from django.http import Http404
 from django.utils.functional import cached_property
@@ -215,6 +215,7 @@ class SubmissionViewSet(ActivityLogMixin, PretalxViewSetMixin, viewsets.ModelVie
         "add_resource": "submission.orga_update_submission",
         "remove_resource": "submission.orga_update_submission",
         "attendees": "submission.orga_update_submission",
+        "stats": "submission.orga_list_submission",
         "update": "submission.orga_update_submission",
         "partial_update": "submission.orga_update_submission",
     }
@@ -294,6 +295,40 @@ class SubmissionViewSet(ActivityLogMixin, PretalxViewSetMixin, viewsets.ModelVie
                 queryset, self.event.current_schedule
             )
         return queryset
+
+    @extend_schema(
+        summary="Submission statistics",
+        description="Returns the number of submissions per state and per track. "
+        "Submissions without a track are counted under the `null` track.",
+        responses={status.HTTP_200_OK: dict},
+    )
+    @action(detail=False, methods=["GET"], url_path="stats")
+    def stats(self, request, *args, **kwargs):
+        queryset = submissions_for_user(self.event, request.user).order_by()
+        states = {
+            row["state"]: row["count"]
+            for row in queryset.values("state").annotate(count=Count("pk"))
+        }
+        tracks = [
+            {"track": row["track"], "count": row["count"]}
+            for row in queryset.values("track")
+            .annotate(count=Count("pk"))
+            .order_by("track")
+        ]
+        by_track_and_state = [
+            {"track": row["track"], "state": row["state"], "count": row["count"]}
+            for row in queryset.values("track", "state")
+            .annotate(count=Count("pk"))
+            .order_by("track", "state")
+        ]
+        return Response(
+            {
+                "total": sum(states.values()),
+                "states": states,
+                "tracks": tracks,
+                "tracks_by_state": by_track_and_state,
+            }
+        )
 
     @transaction.atomic()
     def perform_destroy(self, request, *args, **kwargs):

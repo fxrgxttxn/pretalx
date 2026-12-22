@@ -472,6 +472,12 @@ SPDX-FileContributor: Raphael Michel
                                         >
                                             <span>{% translate "Assign reviewers" %}</span>
                                         </a>
+                                        <a
+                                            href="{% url 'orga:reviews.missing_reviewers' event=request.event.slug %}"
+                                            class="nav-link nav-link-second-level{% if 'reviews.missing_reviewers' in url_name %} active{% endif %}"
+                                        >
+                                            <span>{% translate "Reviewers without reviews" %}</span>
+                                        </a>
                                     </div>
                                 </div>
                             {% else %}

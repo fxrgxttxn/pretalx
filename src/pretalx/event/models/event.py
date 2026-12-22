@@ -417,6 +417,7 @@ class Event(PretalxModel):
         toggle_schedule = "{schedule}toggle"
         reviews = "{base}reviews/"
         review_assignments = "{reviews}assign/"
+        missing_reviewers = "{reviews}missing-reviewers/"
         schedule_api = "{base}schedule/api/"
         talks_api = "{schedule_api}talks/"
         plugins = "{settings}plugins"

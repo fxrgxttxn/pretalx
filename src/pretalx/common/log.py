@@ -408,6 +408,9 @@ LOG_NAMES = {
     "pretalx.submission.invitation.accept": _("A speaker invitation was accepted."),
     "pretalx.submission.invitation.retract": _("A speaker invitation was retracted."),
     "pretalx.submission.unconfirm": _("The proposal was unconfirmed."),
+    "pretalx.submission.talk_reminder": _(
+        "A reminder about the session scheduled for tomorrow was sent to the speaker."
+    ),
     "pretalx.submission.update": _("The proposal was modified."),
     "pretalx.submission.withdraw": _("The proposal was withdrawn."),
     "pretalx.submission.answer.update": _("A custom field response was modified."),

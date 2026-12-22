@@ -21,6 +21,15 @@ def register_speaker_csv_exporter(sender, **kwargs):
     return CSVSpeakerExporter
 
 
+@receiver(register_data_exporters, dispatch_uid="exporter_builtin_csv_speaker_stats")
+def register_speaker_stats_csv_exporter(sender, **kwargs):
+    from pretalx.person.interfaces.exporters import (  # noqa: PLC0415 -- receiver
+        CSVSpeakerStatsExporter,
+    )
+
+    return CSVSpeakerStatsExporter
+
+
 @receiver(signal=periodic_task)
 @minimum_interval(minutes_after_success=60)
 def run_update_check(sender, **kwargs):

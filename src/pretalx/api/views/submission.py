@@ -21,6 +21,7 @@ from rest_framework.response import Response
 
 from pretalx.api.documentation import (
     OpenApiResponse,
+    OpenApiTypes,
     build_expand_docs,
     build_search_docs,
     extend_schema,
@@ -55,6 +56,7 @@ from pretalx.submission.domain.queries.submission import (
     current_slots_prefetch,
     signed_up_submission_codes,
     sorted_speakers_prefetch,
+    submission_stats,
     submissions_for_user,
 )
 from pretalx.submission.domain.resource import create_resource, delete_resource
@@ -217,6 +219,7 @@ class SubmissionViewSet(ActivityLogMixin, PretalxViewSetMixin, viewsets.ModelVie
         "attendees": "submission.orga_update_submission",
         "update": "submission.orga_update_submission",
         "partial_update": "submission.orga_update_submission",
+        "stats": "submission.orga_list_submission",
     }
     endpoint = "submissions"
 
@@ -298,6 +301,15 @@ class SubmissionViewSet(ActivityLogMixin, PretalxViewSetMixin, viewsets.ModelVie
     @transaction.atomic()
     def perform_destroy(self, request, *args, **kwargs):
         delete_submission(self.get_object(), person=self.request.user, orga=True)
+
+    @extend_schema(
+        summary="Submission counts",
+        description="Number of submissions per state and per track of this event. Requires organiser access.",
+        responses={status.HTTP_200_OK: OpenApiTypes.OBJECT},
+    )
+    @action(detail=False, methods=["GET"])
+    def stats(self, request, **kwargs):
+        return Response(submission_stats(self.event))
 
     def _set_state(self, new_state):
         submission = self.get_object()

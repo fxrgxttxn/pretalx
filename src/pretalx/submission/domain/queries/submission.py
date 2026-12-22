@@ -220,6 +220,37 @@ def submission_state_facets(event, *, usable_states=None):
     return counts
 
 
+def submission_stats(event):
+    """Submission counts per state and per track for ``event``.
+
+    Returns ``{"states": {state: count}, "tracks": [{"id", "name", "count"}]}``.
+    Every state and every track of the event is listed, including those with
+    a count of zero. Submissions without a track are reported as a separate
+    entry with ``id`` and ``name`` set to ``None``.
+    """
+    submissions = event.submissions.all()
+    states = dict.fromkeys(SubmissionStates.values, 0)
+    states.update(submission_field_counts(submissions, "state"))
+
+    track_counts = {
+        row["track_id"]: row["count"]
+        for row in submissions.order_by()
+        .values("track_id")
+        .annotate(count=Count("pk"))
+    }
+    tracks = [
+        {
+            "id": track.pk,
+            "name": str(track.name),
+            "count": track_counts.get(track.pk, 0),
+        }
+        for track in event.tracks.all()
+    ]
+    if None in track_counts:
+        tracks.append({"id": None, "name": None, "count": track_counts[None]})
+    return {"states": states, "tracks": tracks}
+
+
 def annotate_requires_signup(queryset, target=None):
     if "_annotated_requires_signup" in queryset.query.annotations:
         return queryset

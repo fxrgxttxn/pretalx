@@ -57,6 +57,7 @@ hierarkey.add_default("update_check_id", None, str)
 
 hierarkey.add_default("sent_mail_cfp_closed", "False", bool)
 hierarkey.add_default("sent_mail_event_over", "False", bool)
+hierarkey.add_default("speaker_reminder_last_date", "", str)
 
 hierarkey.add_default(
     "review_help_text",

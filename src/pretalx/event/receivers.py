@@ -29,6 +29,22 @@ def periodic_event_services(sender, **kwargs):
 
 
 @receiver(signal=periodic_task)
+@minimum_interval(minutes_after_success=60)
+def send_speaker_reminders_periodic(sender, **kwargs):
+    from pretalx.event.models import Event  # noqa: PLC0415 -- receiver
+    from pretalx.schedule.domain.reminders import send_speaker_reminders  # noqa: PLC0415 -- receiver
+
+    cutoff = now().date()
+    events = Event.objects.filter(
+        date_from__lte=cutoff + dt.timedelta(days=2),
+        date_to__gte=cutoff,
+    ).select_related("cfp")
+    for event in events:
+        with scope(event=event):
+            send_speaker_reminders(event)
+
+
+@receiver(signal=periodic_task)
 @minimum_interval(minutes_after_success=15)
 def clean_cached_files(sender, **kwargs):
     from pretalx.common.models.file import CachedFile  # noqa: PLC0415 -- receiver

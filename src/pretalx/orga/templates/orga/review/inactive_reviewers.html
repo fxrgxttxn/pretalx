@@ -1,0 +1,45 @@
+{% extends "orga/base.html" %}
+{% comment %}
+SPDX-FileCopyrightText: 2025-present Tobias Kunze
+SPDX-License-Identifier: AGPL-3.0-only WITH LicenseRef-Pretalx-AGPL-3.0-Terms
+{% endcomment %}
+
+{% load i18n %}
+
+{% block extra_title %}{% translate "Inactive reviewers" %} ::
+{% endblock extra_title %}
+
+{% block content %}
+    {% #page_heading %}
+    {% translate "Inactive reviewers" %}
+    {% /page_heading %}
+    <p>
+        {% if phase %}
+            {% blocktranslate trimmed with phase=phase.name %}
+                These reviewers have not reviewed any proposal in the current review phase (“{{ phase }}”).
+            {% endblocktranslate %}
+        {% else %}
+            {% translate "These reviewers have not reviewed any proposal yet." %}
+        {% endif %}
+    </p>
+    {% if reviewers %}
+        <table class="table table-sm table-hover">
+            <thead>
+                <tr>
+                    <th>{% translate "Name" %}</th>
+                    <th>{% translate "Email" %}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reviewer in reviewers %}
+                    <tr>
+                        <td>{{ reviewer.name }}</td>
+                        <td>{{ reviewer.email }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>{% translate "All reviewers have submitted at least one review." %}</p>
+    {% endif %}
+{% endblock content %}

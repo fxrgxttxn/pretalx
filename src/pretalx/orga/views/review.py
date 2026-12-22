@@ -29,6 +29,7 @@ from pretalx.common.views.mixins import (
 from pretalx.common.views.redirect import get_next_url
 from pretalx.event.domain.queries.team import (
     event_reviewer_teams,
+    inactive_reviewers_for_event,
     user_reviewer_teams_in_event,
 )
 from pretalx.orga.forms.review import (
@@ -767,6 +768,21 @@ class ReviewSubmissionDelete(
         delete_review(self.object, person=self.request.user)
         messages.success(request, _("The review has been deleted."))
         return redirect(self.submission.orga_urls.reviews)
+
+
+class InactiveReviewers(EventPermissionRequired, TemplateView):
+    template_name = "orga/review/inactive_reviewers.html"
+    permission_required = "submission.orga_update_submission"
+
+    @context
+    @cached_property
+    def phase(self):
+        return self.request.event.active_review_phase
+
+    @context
+    @cached_property
+    def reviewers(self):
+        return inactive_reviewers_for_event(self.request.event)
 
 
 class RegenerateDecisionMails(

@@ -472,6 +472,12 @@ SPDX-FileContributor: Raphael Michel
                                         >
                                             <span>{% translate "Assign reviewers" %}</span>
                                         </a>
+                                        <a
+                                            href="{% url 'orga:reviews.inactive' event=request.event.slug %}"
+                                            class="nav-link nav-link-second-level{% if 'reviews.inactive' in url_name %} active{% endif %}"
+                                        >
+                                            <span>{% translate "Inactive reviewers" %}</span>
+                                        </a>
                                     </div>
                                 </div>
                             {% else %}

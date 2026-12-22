@@ -82,6 +82,27 @@ def user_reviewer_teams_in_event(user, event):
     ]
 
 
+def inactive_reviewers_for_event(event):
+    """Reviewers on ``event`` who have not written any review in the event's
+    active review phase.
+
+    Reviews count towards the phase if they were created within the phase's
+    start/end window (open bounds are ignored). Without an active phase, all
+    reviews count."""
+    review_filter = Q()
+    if phase := event.active_review_phase:
+        if phase.start:
+            review_filter &= Q(created__gte=phase.start)
+        if phase.end:
+            review_filter &= Q(created__lte=phase.end)
+    reviewer_pks_with_reviews = event.reviews.filter(review_filter).values("user_id")
+    return (
+        event.reviewers.exclude(pk__in=reviewer_pks_with_reviews)
+        .order_by("name", "pk")
+        .distinct()
+    )
+
+
 def active_reviewers_for_event(event):
     """Reviewers on ``event`` who have submitted at least one review.
 
